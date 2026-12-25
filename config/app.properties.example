@@ -12,10 +12,10 @@ db.username=root
 db.password=<车间库密码 / workshop password>
 db.localPassword=<本机库密码 / local password>
 
-# ---- 操作口令（建议改成与旧版不同的值）----
+# ---- 操作口令（新默认值均为 123456a，建议现场改成各自的值）----
 # Google Key 台账改状态 / ledger status edit
-pin.keyUpdate=<设置一个口令 / set a PIN>
+pin.keyUpdate=123456a
 # Excel 导入 / Excel import
-pin.import=<设置一个口令 / set a PIN>
+pin.import=123456a
 # 提权：解锁本地数据库勾选与清库 / privileged: local-db checkbox and wipe
-pin.admin=<设置一个口令 / set a PIN>
+pin.admin=123456a

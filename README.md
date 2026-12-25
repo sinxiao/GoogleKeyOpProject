@@ -99,9 +99,9 @@ java -cp "target/classes:$(cat cp.txt)" com.example.kingview.demo.writesnimei.Ma
 
 | 配置键 | 用途 | 说明 |
 | --- | --- | --- |
-| `pin.keyUpdate` | Google Key 台账「更新」按钮的口令 | 旧值已移除，须自行设置 |
-| `pin.import` | SN/IMEI 工具「导入数据库」口令 | 旧值已移除，须自行设置 |
-| `pin.admin` | 提权口令：解锁「本地数据库」勾选与清库 | 旧值已移除，须自行设置 |
+| `pin.keyUpdate` | Google Key 台账「更新」按钮的口令 | 默认 `123456a`，建议现场更换 |
+| `pin.import` | SN/IMEI 工具「导入数据库」口令 | 默认 `123456a`，建议现场更换 |
+| `pin.admin` | 提权口令：解锁「本地数据库」勾选与清库 | 默认 `123456a`，**风险最高，现场务必更换** |
 | `db.url` | 车间共享库地址 | `jdbc:mysql://192.168.0.10:3306/kv_db…` |
 | `db.localUrl` | 本机库地址 | `jdbc:mysql://localhost:3306/kv_db…` |
 | `db.username` | 数据库账号 | `root` |

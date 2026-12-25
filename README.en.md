@@ -99,9 +99,9 @@ The source no longer contains any PIN or database password; everything is read b
 
 | Key | Purpose | Note |
 | --- | --- | --- |
-| `pin.keyUpdate` | PIN of the Google Key ledger "update" button | old value removed — set your own |
-| `pin.import` | PIN of "import database" in the SN/IMEI tool | old value removed — set your own |
-| `pin.admin` | privileged PIN: reveals the "local database" checkbox and the wipe action | old value removed — set your own |
+| `pin.keyUpdate` | PIN of the Google Key ledger "update" button | defaults to `123456a`, change it on site |
+| `pin.import` | PIN of "import database" in the SN/IMEI tool | defaults to `123456a`, change it on site |
+| `pin.admin` | privileged PIN: reveals the "local database" checkbox and the wipe action | defaults to `123456a`, **highest risk — always change it on site** |
 | `db.url` | shared workshop database URL | `jdbc:mysql://192.168.0.10:3306/kv_db…` |
 | `db.localUrl` | local database URL | `jdbc:mysql://localhost:3306/kv_db…` |
 | `db.username` | database user | `root` |

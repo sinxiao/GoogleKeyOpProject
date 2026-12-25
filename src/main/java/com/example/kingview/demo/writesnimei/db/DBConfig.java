@@ -7,21 +7,23 @@
  */
 package com.example.kingview.demo.writesnimei.db;
 
+import com.example.kingview.demo.config.AppConfig;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-// 中文：数据库配置：远程（车间共享 192.168.0.10:3306/kv_db）与本地（localhost:3306/kv_db）两套地址与口令；注意默认口令硬编码在源码里（已知问题）。
-// EN: Database settings: both the remote (workshop 192.168.0.10:3306/kv_db) and local (localhost:3306/kv_db) URL and password are kept here; the defaults are hard-coded in source (known issue).
+// 中文：数据库配置：远程（车间共享）与本地（localhost）两套地址与口令，全部来自外置配置（config/app.properties 的 db.*），源码中不再有密码。
+// EN: Database settings: the remote (workshop) and local (localhost) URL and password all come from the external config (db.* in config/app.properties); no password lives in source any more.
 public class DBConfig {
-    private String url = "jdbc:mysql://192.168.0.10:3306/kv_db?serverTimezone=UTC";
+    private String url = AppConfig.get("db.url", "jdbc:mysql://192.168.0.10:3306/kv_db?serverTimezone=UTC");
 
-    private String localurl = "jdbc:mysql://localhost:3306/kv_db?serverTimezone=UTC";
+    private String localurl = AppConfig.get("db.localUrl", "jdbc:mysql://localhost:3306/kv_db?serverTimezone=UTC");
 
-    private String username = "root";
+    private String username = AppConfig.get("db.username", "root");
 
-    private String password = "123456aA.";
+    private String password = AppConfig.get("db.password", "");
 
-    private String localpassword = "123456";
+    private String localpassword = AppConfig.get("db.localPassword", "");
 
     private int maxPoolSize = 12;
 

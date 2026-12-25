@@ -7,6 +7,8 @@
  */
 package com.example.kingview.demo.writesnimei;
 
+import com.example.kingview.demo.config.AppConfig;
+
 import com.example.kingview.demo.writesnimei.bean.DeviceInfor;
 import com.example.kingview.demo.writesnimei.bean.QuetKv;
 import com.example.kingview.demo.writesnimei.dao.DAOManager;
@@ -32,9 +34,11 @@ public class WriteSnIMEIUtils {
     public static void recordQuectelAndKingview(String snQt, String snKV, OperationCallbackListener listener) {}
 
     private static void open() {
-        String url = "jdbc:mysql://192.168.0.10:3306/KV_DB?serverTimezone=UTC";
-        String user = "root";
-        String password = "123456aA.";
+        // 中文：旧直连写法也改为读外置配置，源码不再出现任何数据库密码。
+        // EN: Even this legacy direct connection now reads the external config, so no database password remains in source.
+        String url = AppConfig.get("db.url", "jdbc:mysql://192.168.0.10:3306/kv_db?serverTimezone=UTC");
+        String user = AppConfig.get("db.username", "root");
+        String password = AppConfig.get("db.password", "");
         ObservableList<String> items = FXCollections.observableArrayList();
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");

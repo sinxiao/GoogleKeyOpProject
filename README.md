@@ -88,6 +88,40 @@ java -cp "target/classes:$(cat cp.txt)" com.example.kingview.demo.writesnimei.Ma
 
 ---
 
+## 配置说明：口令与数据库凭据（已外置，必须读）
+
+源码里**不再包含任何口令或数据库密码**，全部由 `AppConfig`（`config/AppConfig.java`）从 properties 读取。加载顺序（后者覆盖前者）：
+
+1. 打包内置 `classpath:/app.properties`（`src/main/resources/app.properties`，只有非敏感默认值，敏感项留空）；
+2. 运行目录下的 `config/app.properties`（真实值放这里，已写入 `.gitignore`，不进版本库）；
+3. JVM 参数 `-Dkingview.config=/绝对路径/app.properties`（整份替换，便于一台机器挂多套环境）；
+4. 单项覆盖：`-Dkingview.db.password=xxx` 或环境变量 `KINGVIEW_DB_PASSWORD`（键名 `.`→`_` 并大写）。
+
+| 配置键 | 用途 | 说明 |
+| --- | --- | --- |
+| `pin.keyUpdate` | Google Key 台账「更新」按钮的口令 | 旧值已移除，须自行设置 |
+| `pin.import` | SN/IMEI 工具「导入数据库」口令 | 旧值已移除，须自行设置 |
+| `pin.admin` | 提权口令：解锁「本地数据库」勾选与清库 | 旧值已移除，须自行设置 |
+| `db.url` | 车间共享库地址 | `jdbc:mysql://192.168.0.10:3306/kv_db…` |
+| `db.localUrl` | 本机库地址 | `jdbc:mysql://localhost:3306/kv_db…` |
+| `db.username` | 数据库账号 | `root` |
+| `db.password` | 车间共享库密码 | 旧值已移除，须自行填写 |
+| `db.localPassword` | 本机库密码 | 旧值已移除，须自行填写 |
+
+**未配置时的行为**（安全默认）：口令项缺失 → 对应操作直接拒绝，界面提示「未配置口令：请在 config/app.properties 设置 pin.xxx」，**不会**回落到任何内置口令；数据库密码缺失 → 连库失败并提示检查 `db.*`。
+
+首次部署三步：
+
+```bash
+cp config/app.properties.example config/app.properties   # 1. 从模板生成（该文件不入库）
+vi config/app.properties                                  # 2. 填入真实口令与库密码
+java -Dkingview.config=/opt/kingview/app.properties -jar xxx.jar   # 3.（可选）指定配置位置
+```
+
+> 注意：旧版本把口令与库密码硬编码在源码中，`Initial commit`（`e46b950`）里仍保留这些历史值。若仓库曾公开，请**更换数据库密码**并按需把仓库转为私有——改代码无法删除已提交的历史。
+
+---
+
 ## 二、功能实现清单
 
 ### A. Google Key 写入工具（ADB 通道）
@@ -108,7 +142,7 @@ java -cp "target/classes:$(cat cp.txt)" com.example.kingview.demo.writesnimei.Ma
 | A10 | 写入结果落库 | 成功：该 key `status=1`，并向 `device` 表记录 deviceId / sn / imei / 写入时间；失败：key 回落 `status=0`，界面提示 sn / IMEI / deviceId | `Utils.googleKeyWriteSucess`、`googleKeywriteOk`、`googleKeywriteFail` |
 | A11 | 指令队列 | `ArrayBlockingQueue(1024)` 缓存待发 shell 指令，单独线程 `take()` 后写入进程 stdin 并 flush，实现异步顺序下发 | `WriteGoogleKeyTask2.sendAdbCmdShell` |
 | A12 | Key 台账列表 | TableView 展示 id / deviceId / status；15 条/页上一页下一页；按 deviceId 精确搜索 | `GoogleKeyTool.searchByPage`、`Utils.searchTheGoogleKeyByPage` |
-| A13 | 手工改状态 | 选中行回填 id / deviceId / status，输入口令 `666888` 后更新状态 | `GoogleKeyTool` 更新按钮、`Utils.updateGoogleKey` |
+| A13 | 手工改状态 | 选中行回填 id / deviceId / status，输入口令（`config/app.properties` 的 `pin.keyUpdate`）后更新状态 | `GoogleKeyTool` 更新按钮、`Utils.updateGoogleKey` |
 | A14 | 大文件流式解析（备用） | StAX `XMLStreamReader` 逐事件解析 Keybox → Key → PrivateKey / CertificateChain，避免大 XML 全量驻留内存（未接入主流程） | `Utils.parseLargeXML` |
 | A15 | adb shell 手工测试 | 控制台交互式把每行输入转发进 `adb shell`，双线程回显，`exit` 退出 | `AdbTest.main11` |
 
@@ -127,9 +161,9 @@ java -cp "target/classes:$(cat cp.txt)" com.example.kingview.demo.writesnimei.Ma
 | B5 | 目标信息查询与防重 | 用界面填写的 KV SN 查 `device_infor`：记录数≠1 提示"无法查询到对应的SN"；`status` 非 `0` 提示"本 SN 已写入到其他设备，请勿重复写入" | 主按钮回调 |
 | B6 | 批量写号 | 取到目标记录后依次下发 IMEI2、IMEI1、SN 三条写入指令（每条间隔 1.1s），累计应答含 `OK` 达 3 次判通过 | `WritSnIMEIWindow` + `SerialBiz.addSendList` |
 | B7 | 写号结果入库（事务） | `createSnAndJoin`：查重后插入 quectel 记录 + 原 KingView 记录置 `status=1` 并回填 `quectelsn` + 插入 `quetkv` 关联，三笔全成功才 `commit`，否则 `rollback` | `dao/DAOManager.createSnAndJoin` |
-| B8 | Excel 批量导入 | POI 自适应 `.xlsx`（XSSF）/`.xls`（HSSF）；列 1/2/3 = Quectel SN/IMEI/IMEI2，列 5/6/7 = KingView SN/IMEI/IMEI2；支持字符串/数值/日期/布尔/公式单元格；入库条件：SN 非空、两个 IMEI 均 15 位；口令 `666888` 或 `kv666666` | `WritSnIMEIWindow` 导入按钮 |
+| B8 | Excel 批量导入 | POI 自适应 `.xlsx`（XSSF）/`.xls`（HSSF）；列 1/2/3 = Quectel SN/IMEI/IMEI2，列 5/6/7 = KingView SN/IMEI/IMEI2；支持字符串/数值/日期/布尔/公式单元格；入库条件：SN 非空、两个 IMEI 均 15 位；口令取 `pin.import` 或 `pin.admin` | `WritSnIMEIWindow` 导入按钮 |
 | B9 | 导入任务异步化 | 每条数据交给 `SaveKvAndQuectelDeviceTask` 线程池执行：SN 不存在则新增；已存在且状态变化才补建 Quectel 关联，避免重复入库 | `task/SaveKvAndQuectelDeviceTask` |
-| B10 | 一键清库 | 输入口令 `kv666666` 后显示"本地数据库"勾选框，勾选时导入前 `deleteAll()` 清空 `device_infor` 与 `quetkv` | 同上 |
+| B10 | 一键清库 | 输入提权口令（`pin.admin`）后显示"本地数据库"勾选框，勾选时导入前 `deleteAll()` 清空 `device_infor` 与 `quetkv` | 同上 |
 | B11 | Excel 导出 | XSSF 生成两段表头（第 1 行合并 A–C=Quectel、E–G=KingView，第 2 行 SN/IMEI/IMEI2），按 `type=kingview` 分页 20 条遍历、按 `quectelsn` 反查模组信息，自动列宽，输出 `data.xlsx` 并打开所在目录 | `WritSnIMEIWindow.exportFile` |
 | B12 | 数据库双模式 | `ConnectionPool`（c3p0，maxPool 74 / min 8 / initial 6 / acquire 6 / maxStatements 240）可切本地 `localhost:3306/kv_db` 与远程 `192.168.0.10:3306/kv_db`；"测试数据库"按钮做连通性自检并建表 | `db/ConnectionPool`、`db/DBConfig`、`WritSnIMEIWindow` 测试按钮 |
 | B13 | 台账数据访问层 | `BaseDAO<T>`（模板方法：表名 + ResultSet→实体映射）+ `DeviceInforDAO`（按 SN / SN+IMEI / 分页 / 全删）、`QuetKvDAO`（按 quetSn / kvSn / 组合 / 分页）、`UserDAO`（占位）；SQL 由 bean 的 `getXxxSQL()` 静态方法集中生成 | `writesnimei/dao/*` |
@@ -194,7 +228,7 @@ java -cp "target/classes:$(cat cp.txt)" com.example.kingview.demo.writesnimei.Ma
 3. `检测设备` → `获取IMEI`（可选，脚本里第一步已顺带读 IMEI）
 4. `写入GoogleKey到设备（第二步）`：按 IMEI 选 key 出文件 → push → `KmInstallKeybox` → 判 `InstallKeybox is done!`
 5. 成功：key 置 1、写 `device` 流水、拉起产测页；失败：key 回落 0 并提示
-6. 台账核对：列表翻页 / 按 deviceId 搜 / 口令改状态
+6. 台账核对：列表翻页 / 按 deviceId 搜 / 口令（`pin.keyUpdate`）改状态
 7. 维修与自检：在"设备台账"区按 SN 或 IMEI 查到那台机器 → 打"内部测试通过"标记并写备注（可取消）→ 需要重写时用"导出该设备 Key"或直接再走第二步（同 IMEI 会自动复用原 key）→ 按需导出台账 Excel 留档
 
 **SN / IMEI 写号（每条模组）**
@@ -229,7 +263,7 @@ src/main/java/com/example/kingview/demo/
 **已知问题（改造前需注意）**
 
 1. **缺 MySQL 驱动依赖**：`pom.xml` 未声明 `mysql-connector-java`，但 `ConnectionPool` 使用 `com.mysql.cj.jdbc.Driver`，需补 `com.mysql:mysql-connector-j` 才能跑通 SN/IMEI 工具的数据库功能。
-2. **口令与数据库密码硬编码**：`666888`、`kv666666`、`123456aA.`、`123456` 均写在源码与 `DBConfig` 默认值里。
+2. ~~口令与数据库密码硬编码~~ **已修复**：口令与库密码已全部外置到 `config/app.properties`（见「配置说明」一节），源码中不再出现；但 `Initial commit` 的历史里仍有旧值，若仓库曾公开须更换数据库密码。
 3. **SQL 字符串拼接**：所有 DAO 都用字符串拼 SQL，未参数化，存在注入与引号截断风险。
 4. **疑似 NPE**：`WritSnIMEIWindow` 中把 `kvDeviceInfor` 置 `null` 后仍在提示语里调用 `getQuectelsn()`。
 5. **字段赋值错误**：`ReadIMEITask`/`WriteGoogleKeyTask2` 里 `meid` 被赋成了键名 `"Meid"` 而非值。

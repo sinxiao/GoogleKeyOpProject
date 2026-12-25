@@ -13,6 +13,7 @@
 package com.example.kingview.demo;
 
 import com.example.kingview.demo.bean.GoogleKey;
+import com.example.kingview.demo.config.AppConfig;
 import com.example.kingview.demo.loading.LoadingPanel;
 import com.example.kingview.demo.task.CheckDeviceTask;
 import com.example.kingview.demo.task.DataReceiveListener;
@@ -304,7 +305,11 @@ public class GoogleKeyTool extends Application {
         passwordField.setPrefWidth((double)100.0F);
         update.setOnMouseClicked(new EventHandler<MouseEvent>() {
             public void handle(MouseEvent event) {
-                if (passwordField.getText().equals("666888")) {
+                // 中文：口令已外置到 config/app.properties 的 pin.keyUpdate，源码不再保留任何内置口令。
+                // EN: The PIN now comes from pin.keyUpdate in config/app.properties; no built-in PIN remains in source.
+                if (!AppConfig.isConfigured("pin.keyUpdate")) {
+                    updateTiplabel.setText("未配置口令：请在 config/app.properties 设置 pin.keyUpdate");
+                } else if (AppConfig.pinMatches(passwordField.getText(), "pin.keyUpdate")) {
                     String id = idLabel.getText();
                     String status = statusField.getText();
                     int v = Utils.updateGoogleKey(Integer.parseInt(id), Integer.parseInt(status));

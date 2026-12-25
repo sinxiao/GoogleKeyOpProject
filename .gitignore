@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+# ---- 本地凭据与运行产物（真实口令不入库）/ local credentials & runtime artifacts ----
+config/app.properties
+data_key.db*
+*.trace.db

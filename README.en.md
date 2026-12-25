@@ -88,6 +88,40 @@ Prerequisites: JDK 18+, `adb` on PATH with USB debugging enabled on the device (
 
 ---
 
+## Configuration: PINs and Database Credentials (externalised, please read)
+
+The source no longer contains any PIN or database password; everything is read by `AppConfig` (`config/AppConfig.java`) from properties files. Load order (later wins):
+
+1. packaged `classpath:/app.properties` (`src/main/resources/app.properties`, non-sensitive defaults only, secrets empty);
+2. `config/app.properties` in the working directory (real values live here, already in `.gitignore`, never committed);
+3. JVM flag `-Dkingview.config=/abs/path/app.properties` (replaces the whole file set, handy for several environments on one machine);
+4. per-key override: `-Dkingview.db.password=xxx` or env `KINGVIEW_DB_PASSWORD` (dots to underscores, upper case).
+
+| Key | Purpose | Note |
+| --- | --- | --- |
+| `pin.keyUpdate` | PIN of the Google Key ledger "update" button | old value removed — set your own |
+| `pin.import` | PIN of "import database" in the SN/IMEI tool | old value removed — set your own |
+| `pin.admin` | privileged PIN: reveals the "local database" checkbox and the wipe action | old value removed — set your own |
+| `db.url` | shared workshop database URL | `jdbc:mysql://192.168.0.10:3306/kv_db…` |
+| `db.localUrl` | local database URL | `jdbc:mysql://localhost:3306/kv_db…` |
+| `db.username` | database user | `root` |
+| `db.password` | shared workshop password | old value removed — fill in yourself |
+| `db.localPassword` | local database password | old value removed — fill in yourself |
+
+**Behaviour when unconfigured** (secure by default): a missing PIN makes the action fail with "未配置口令：请在 config/app.properties 设置 pin.xxx"; it **never** falls back to a built-in PIN. A missing password makes the connection fail with a hint to check `db.*`.
+
+Three steps for a fresh deployment:
+
+```bash
+cp config/app.properties.example config/app.properties   # 1. create from the template (never committed)
+vi config/app.properties                                  # 2. fill in real PINs and DB passwords
+java -Dkingview.config=/opt/kingview/app.properties -jar xxx.jar   # 3. (optional) point at a specific file
+```
+
+> Caveat: older versions hard-coded these values, so `Initial commit` (`e46b950`) still carries them. If the repository has ever been public, **rotate the database password** and consider making the repository private — editing code cannot erase history.
+
+---
+
 ## 2. Implemented Features
 
 ### A. Google Key writer (ADB channel)
@@ -108,7 +142,7 @@ Targets the Qualcomm platform: installs the attestation keys from `keybox.xml` i
 | A10 | Persist the result | Success: the key becomes `status=1` and a row (deviceId / sn / imei / timestamp) is appended to `device`; failure: the key reverts to `status=0` and the UI shows sn / IMEI / deviceId | `Utils.googleKeyWriteSucess`, `googleKeywriteOk`, `googleKeywriteFail` |
 | A11 | Command queue | An `ArrayBlockingQueue(1024)` buffers pending shell commands; a dedicated thread `take()`s each one, writes it to the process stdin and flushes, giving asynchronous in-order dispatch | `WriteGoogleKeyTask2.sendAdbCmdShell` |
 | A12 | Key ledger list | TableView of id / deviceId / status, 15 rows per page with previous/next, plus an exact search by deviceId | `GoogleKeyTool.searchByPage`, `Utils.searchTheGoogleKeyByPage` |
-| A13 | Manual status fix | The selected row fills id / deviceId / status; entering password `666888` updates the status | `GoogleKeyTool` update button, `Utils.updateGoogleKey` |
+| A13 | Manual status fix | The selected row fills id / deviceId / status; entering the PIN (`pin.keyUpdate` in `config/app.properties`) updates the status | `GoogleKeyTool` update button, `Utils.updateGoogleKey` |
 | A14 | Streaming parse for large files (spare) | StAX `XMLStreamReader` walks Keybox → Key → PrivateKey / CertificateChain event by event, avoiding a full in-memory XML (not wired into the main flow) | `Utils.parseLargeXML` |
 | A15 | Manual adb shell | Console loop forwarding each input line into `adb shell` with two echo threads; `exit` quits | `AdbTest.main11` |
 
@@ -127,9 +161,9 @@ Targets Quectel modules: writes the KingView SN / IMEI1 / IMEI2 into the module 
 | B5 | Target lookup and duplicate guard | Queries `device_infor` by the KV SN typed in the UI: a row count other than 1 shows "no matching SN"; a `status` other than `0` shows "this SN was already written to another device, do not rewrite" | main button handler |
 | B6 | Batch write | With the target record loaded it sends IMEI2, IMEI1 and SN writes in sequence (1.1s apart); three `OK` replies mark the run as passed | `WritSnIMEIWindow` + `SerialBiz.addSendList` |
 | B7 | Transactional result write-back | `createSnAndJoin`: after a duplicate check it inserts the quectel row, sets the original KingView row to `status=1` and fills `quectelsn`, and inserts the `quetkv` link; all three must succeed to `commit`, otherwise `rollback` | `dao/DAOManager.createSnAndJoin` |
-| B8 | Bulk Excel import | POI auto-detects `.xlsx` (XSSF) / `.xls` (HSSF); columns 1/2/3 = Quectel SN/IMEI/IMEI2, columns 5/6/7 = KingView SN/IMEI/IMEI2; handles string, numeric, date, boolean and formula cells; import requires a non-empty SN and two 15-digit IMEIs; password `666888` or `kv666666` | import button in `WritSnIMEIWindow` |
+| B8 | Bulk Excel import | POI auto-detects `.xlsx` (XSSF) / `.xls` (HSSF); columns 1/2/3 = Quectel SN/IMEI/IMEI2, columns 5/6/7 = KingView SN/IMEI/IMEI2; handles string, numeric, date, boolean and formula cells; import requires a non-empty SN and two 15-digit IMEIs; PIN comes from `pin.import` or `pin.admin` | import button in `WritSnIMEIWindow` |
 | B9 | Asynchronous import tasks | Each row is handed to `SaveKvAndQuectelDeviceTask` on the thread pool: insert when the SN is new, and only create the Quectel link when an existing row's status changed, avoiding duplicates | `task/SaveKvAndQuectelDeviceTask` |
-| B10 | One-click wipe | After entering password `kv666666` a "local database" checkbox appears; when ticked, `deleteAll()` clears `device_infor` and `quetkv` before importing | same as above |
+| B10 | One-click wipe | After entering the privileged PIN (`pin.admin`) a "local database" checkbox appears; when ticked, `deleteAll()` clears `device_infor` and `quetkv` before importing | same as above |
 | B11 | Excel export | XSSF builds a two-tier header (row 1 merges A–C as Quectel and E–G as KingView, row 2 holds SN/IMEI/IMEI2), walks `type=kingview` rows 20 at a time, resolves module info by `quectelsn`, auto-sizes columns, writes `data.xlsx` and opens its folder | `WritSnIMEIWindow.exportFile` |
 | B12 | Dual database mode | `ConnectionPool` (c3p0, maxPool 74 / min 8 / initial 6 / acquire 6 / maxStatements 240) switches between local `localhost:3306/kv_db` and remote `192.168.0.10:3306/kv_db`; the "test database" button runs a connectivity check and creates tables | `db/ConnectionPool`, `db/DBConfig`, test button |
 | B13 | Ledger data access layer | `BaseDAO<T>` (template methods: table name + ResultSet→entity mapping) plus `DeviceInforDAO` (by SN, by SN+IMEI, paged, delete-all), `QuetKvDAO` (by quetSn, kvSn, both, paged) and `UserDAO` (placeholder); SQL is generated centrally by static `getXxxSQL()` methods on the beans | `writesnimei/dao/*` |
@@ -194,7 +228,7 @@ Both business tables are created automatically with `CREATE TABLE IF NOT EXISTS`
 3. `检测设备` → `获取IMEI` (optional; step 1 already reads the IMEI)
 4. `写入GoogleKey到设备（第二步）` — select a key by IMEI and export the file → push → `KmInstallKeybox` → check `InstallKeybox is done!`
 5. Success: key set to 1, `device` history row written, factory page launched; failure: key reverts to 0 with a message
-6. Ledger check: page through the list / search by deviceId / fix status with the password
+6. Ledger check: page through the list / search by deviceId / fix status with the PIN (`pin.keyUpdate`)
 7. Repair and self-check: in the "device ledger" block find the device by SN or IMEI → mark "internal test passed" and add a remark (clearable) → to re-flash, use "export this device's key" or simply run step 2 again (the same IMEI reuses the original key) → export the ledger to Excel for the record
 
 **SN / IMEI write (per module)**
@@ -229,7 +263,7 @@ src/main/java/com/example/kingview/demo/
 **Known issues (check before refactoring)**
 
 1. **Missing MySQL driver dependency**: `pom.xml` does not declare a MySQL connector, yet `ConnectionPool` loads `com.mysql.cj.jdbc.Driver`; add `com.mysql:mysql-connector-j` or the SN/IMEI database features cannot run.
-2. **Hard-coded passwords**: `666888`, `kv666666`, `123456aA.` and `123456` appear directly in source and in the `DBConfig` defaults.
+2. ~~Hard-coded PINs and database passwords~~ **fixed**: every PIN and DB password now lives in `config/app.properties` (see the Configuration section) and none appear in the source; the old values remain in the `Initial commit` history, so rotate the database password if the repository was ever public.
 3. **String-concatenated SQL**: every DAO builds SQL by concatenation with no parameter binding, which risks injection and quote breakage.
 4. **Probable NPE**: `WritSnIMEIWindow` nulls `kvDeviceInfor` and then still calls `getQuectelsn()` in the message.
 5. **Wrong field assignment**: in `ReadIMEITask` / `WriteGoogleKeyTask2` the `meid` field receives the key name `"Meid"` instead of the value.

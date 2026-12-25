@@ -12,6 +12,7 @@
 
 package com.example.kingview.demo.writesnimei;
 
+import com.example.kingview.demo.config.AppConfig;
 import com.example.kingview.demo.task.SaveKvAndQuectelDeviceTask;
 import com.example.kingview.demo.utils.Utils;
 import com.example.kingview.demo.writesnimei.bean.DeviceInfor;
@@ -362,7 +363,11 @@ public class WritSnIMEIWindow extends Application {
         dbImport.setOnMouseClicked(new EventHandler<MouseEvent>() {
             public void handle(MouseEvent mouseEvent) {
                 String pwd = dbPwd.getText();
-                if (!pwd.equals("666888") && !pwd.equals("kv666666")) {
+                // 中文：导入口令取 pin.import 或 pin.admin（保持旧版“普通口令即可导入、提权口令另行解锁清库”的语义），未配置则直接拒绝。
+                // EN: Import accepts pin.import or pin.admin, keeping the old semantics (a normal PIN imports, the privileged one unlocks wiping); nothing configured means refusal.
+                if (!AppConfig.anyPinConfigured("pin.import", "pin.admin")) {
+                    WritSnIMEIWindow.this.appendLog("未配置口令：请在 config/app.properties 设置 pin.import / pin.admin");
+                } else if (!AppConfig.pinMatches(pwd, "pin.import", "pin.admin")) {
                     WritSnIMEIWindow.this.appendLog("密码不正确");
                 } else {
                     FileChooser fileChooser = new FileChooser();
@@ -487,7 +492,9 @@ public class WritSnIMEIWindow extends Application {
         testDb.setOnMouseClicked(new EventHandler<MouseEvent>() {
             public void handle(MouseEvent mouseEvent) {
                 String pwd = dbPwd.getText();
-                if (pwd.trim().equals("kv666666")) {
+                // 中文：提权口令 pin.admin 决定是否放出“本地数据库”勾选与清库能力。
+                // EN: The privileged PIN pin.admin reveals the "local database" checkbox and the wipe capability.
+                if (AppConfig.pinMatches(pwd, "pin.admin")) {
                     WritSnIMEIWindow.this.checkBox.setVisible(true);
                     WritSnIMEIWindow.this.checkLocal = true;
                 } else {
@@ -525,7 +532,7 @@ public class WritSnIMEIWindow extends Application {
                             } else {
                                 Platform.runLater(new Runnable() {
                                     public void run() {
-                                        WritSnIMEIWindow.this.setStatus("数据库连接失败,数据库名字:kv_db,密码：123456，端口号：3306");
+                                        WritSnIMEIWindow.this.setStatus("数据库连接失败：请检查 config/app.properties 中的 db.* 配置（库名 kv_db，端口 3306）");
                                     }
                                 });
                             }
@@ -534,7 +541,7 @@ public class WritSnIMEIWindow extends Application {
                         } catch (Exception e) {
                             Platform.runLater(new Runnable() {
                                 public void run() {
-                                    WritSnIMEIWindow.this.setStatus("数据库连接失败,数据库名字:kv_db,密码：123456，端口号：3306");
+                                    WritSnIMEIWindow.this.setStatus("数据库连接失败：请检查 config/app.properties 中的 db.* 配置（库名 kv_db，端口 3306）");
                                 }
                             });
                             e.printStackTrace();

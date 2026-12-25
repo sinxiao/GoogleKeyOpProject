@@ -1,0 +1,21 @@
+# ============================================================================
+# 复制本文件为 config/app.properties 并填入真实值；config/app.properties 已被
+# .gitignore 排除，不会进版本库。
+# Copy this file to config/app.properties and fill in the real values; the real
+# file is git-ignored and never committed.
+# ============================================================================
+
+# ---- 数据库 ----
+db.url=jdbc:mysql://192.168.0.10:3306/kv_db?serverTimezone=UTC
+db.localUrl=jdbc:mysql://localhost:3306/kv_db?serverTimezone=UTC
+db.username=root
+db.password=<车间库密码 / workshop password>
+db.localPassword=<本机库密码 / local password>
+
+# ---- 操作口令（建议改成与旧版不同的值）----
+# Google Key 台账改状态 / ledger status edit
+pin.keyUpdate=<设置一个口令 / set a PIN>
+# Excel 导入 / Excel import
+pin.import=<设置一个口令 / set a PIN>
+# 提权：解锁本地数据库勾选与清库 / privileged: local-db checkbox and wipe
+pin.admin=<设置一个口令 / set a PIN>

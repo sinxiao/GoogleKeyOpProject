@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 //
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by FernFlower decompiler)
@@ -13,6 +20,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// 中文：quetkv 表的数据访问：建表/删表、按模组 SN、KV SN 或两者组合查询、分页与整表删除。
+// EN: Data access for quetkv: create/drop table, lookup by module SN, KV SN or both, paging and full-table delete.
 public class QuetKvDAO extends BaseDAO<QuetKv> {
     protected String getTableName() {
         return "device_infor";
@@ -87,6 +96,8 @@ public class QuetKvDAO extends BaseDAO<QuetKv> {
         return this.searchWithSql(sql);
     }
 
+    // 中文：统一查询出口：执行 SQL 并逐行映射成 QuetKv，所有 searchWith* 都复用它。
+    // EN: Single query outlet: runs the SQL and maps every row to QuetKv, reused by all searchWith* methods.
     private List<QuetKv> searchWithSql(String sql) throws SQLException {
         ResultSet resultSet = null;
         Connection connection = null;

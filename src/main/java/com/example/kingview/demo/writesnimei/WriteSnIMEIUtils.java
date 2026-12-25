@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 package com.example.kingview.demo.writesnimei;
 
 import com.example.kingview.demo.writesnimei.bean.DeviceInfor;
@@ -15,6 +22,8 @@ import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+// 中文：残留工具类：三个业务方法体为空，另有旧的 MySQL 直连写法（open()），实际写号逻辑已全部迁到 WritSnIMEIWindow + DAO 层。
+// EN: Leftover utility: the three business methods have empty bodies and there is a legacy direct-MySQL open(); the real write logic now lives in WritSnIMEIWindow plus the DAO layer.
 public class WriteSnIMEIUtils {
     public static void readDeviceInfor(OperationCallbackListener listener) {}
 

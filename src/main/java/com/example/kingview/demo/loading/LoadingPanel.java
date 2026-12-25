@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 
 package com.example.kingview.demo.loading;
 
@@ -24,6 +31,8 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+// 中文：导入进度遮罩：透明模态层 + loading.gif + "序号:总数" 进度文本；可取消任务，解析失败时把取消按钮换成"关闭"。
+// EN: Import progress overlay: transparent modal layer + loading.gif + "index:total" text; the task can be cancelled, and on a parse failure the cancel button turns into "close".
 public class LoadingPanel {
     protected Stage stage;
     protected StackPane root;

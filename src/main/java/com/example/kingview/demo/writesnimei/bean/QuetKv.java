@@ -1,8 +1,17 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 package com.example.kingview.demo.writesnimei.bean;
 
 import com.example.kingview.demo.writesnimei.db.DBConfig;
 import java.util.Date;
 
+// 中文：MySQL 表 quetkv 的实体：模组 SN（quetSn）↔ KingView SN（kvSn）的绑定关系 + 创建时间。
+// EN: Entity of the MySQL table quetkv: the module SN (quetSn) to KingView SN (kvSn) binding plus its creation time.
 public class QuetKv extends BaseEntity {
     public static final String TABLE_NAME = "quetkv";
 

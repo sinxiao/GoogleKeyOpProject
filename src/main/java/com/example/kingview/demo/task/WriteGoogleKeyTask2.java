@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 //
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by FernFlower decompiler)
@@ -18,6 +25,8 @@ import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
+// 中文：第二步：按 IMEI 三级退化选出 key → 生成 {deviceId}_keymaster_keybox.xml → push → LD_LIBRARY_PATH=/vendor/lib64/hw KmInstallKeybox → 按回显判定 → 成功拉起高通产测页。
+// EN: Step 2: pick a key by IMEI with three-level fallback -> emit {deviceId}_keymaster_keybox.xml -> push -> LD_LIBRARY_PATH=/vendor/lib64/hw KmInstallKeybox -> judge by echo -> launch the Qualcomm factory page on success.
 public class WriteGoogleKeyTask2 {
     private volatile BufferedWriter adbShellwriter;
     private BlockingQueue<String> cmds = new ArrayBlockingQueue(1024);
@@ -133,6 +142,8 @@ public class WriteGoogleKeyTask2 {
         return this.sendShell(shells);
     }
 
+    // 中文：成功后调用 am start 拉起 com.qualcomm.qti.kvcittest/.GoogleKeyWriteOkActvity，让产测页显示通过。
+    // EN: On success fires am start for com.qualcomm.qti.kvcittest/.GoogleKeyWriteOkActvity so the factory page shows a pass.
     private List<String> googleKeyWriteOk() {
         List<String> shells = new ArrayList();
         shells.add("adb");
@@ -168,6 +179,8 @@ public class WriteGoogleKeyTask2 {
         return results;
     }
 
+    // 中文：写 key 主流程：初始化 shell → 选 key 出文件 → 解析 deviceId → push 到 /data/keymaster_keybox.xml → 执行 KmInstallKeybox 并等 done!/Failed! 回显。
+    // EN: Main write flow: open the shell -> select a key and emit the file -> derive the deviceId -> push to /data/keymaster_keybox.xml -> run KmInstallKeybox and wait for done!/Failed!.
     private void initAdbShell() {
         try {
             ProcessBuilder builder = new ProcessBuilder(new String[]{"adb", "shell"});
@@ -220,6 +233,8 @@ public class WriteGoogleKeyTask2 {
 
     }
 
+    // 中文：关闭 shell 进程、队列与线程，避免 adb 通道泄漏。
+    // EN: Closes the shell process, queue and threads so the adb channel does not leak.
     public void close() {
         try {
             this.adbShellwriter.close();
@@ -230,6 +245,8 @@ public class WriteGoogleKeyTask2 {
 
     }
 
+    // 中文：设备参数容器：Brand、Device、Product、SerialNum、Manufacturer、Model、Imei、Meid、myDeviceID，供界面拼提示语与入库。
+    // EN: Device parameter holder: Brand, Device, Product, SerialNum, Manufacturer, Model, Imei, Meid and myDeviceID, used by the UI for tips and by the DB write.
     public static class Device {
         String brand;
         String device;

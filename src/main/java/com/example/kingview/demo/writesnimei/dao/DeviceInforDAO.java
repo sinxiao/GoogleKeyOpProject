@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 //
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by FernFlower decompiler)
@@ -15,6 +22,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// 中文：device_infor 表的数据访问：建表/删表、按 SN 或 SN+IMEI 查询、按类型分页、整表删除；SQL 由 DeviceInfor 的静态方法生成。
+// EN: Data access for device_infor: create/drop table, lookup by SN or SN+IMEI, paged queries by type and full-table delete; SQL comes from the DeviceInfor static builders.
 public class DeviceInforDAO extends BaseDAO<DeviceInfor> {
     protected String getTableName() {
         return "device_infor";
@@ -105,6 +114,8 @@ public class DeviceInforDAO extends BaseDAO<DeviceInfor> {
         }
     }
 
+    // 中文：按 SN 精确查询全部命中记录：写号前用它判断"记录数是否为 1"，多于一条说明数据重复。
+    // EN: Finds every row with the SN; the write flow uses it to require exactly one row, more than one meaning duplicated data.
     public List<DeviceInfor> queryBySn(String sn) throws Exception {
         String sql = DeviceInfor.getSearchSQLWithSn(sn);
         System.out.println("sql: " + sql);
@@ -181,6 +192,8 @@ public class DeviceInforDAO extends BaseDAO<DeviceInfor> {
         return list;
     }
 
+    // 中文：按 type 分页遍历，供导出 Excel 时逐页取数。
+    // EN: Paged iteration by type, used by the Excel export to fetch page by page.
     public List<DeviceInfor> queryByPage(int page, int count, String type) throws Exception {
         String sql = DeviceInfor.getSearchSQLWithPage(page, count, type);
         System.out.println("sql :: " + sql);
@@ -216,6 +229,8 @@ public class DeviceInforDAO extends BaseDAO<DeviceInfor> {
         return list;
     }
 
+    // 中文：不带 type 的分页重载；注意循环里缺少 rs.next() 的首次推进（已知缺陷），可能漏首行或抛异常。
+    // EN: Paged overload without type; the loop misses the initial rs.next() (known defect), so it may skip the first row or throw.
     public List<DeviceInfor> queryByPage(int page, int count) throws Exception {
         String sql = DeviceInfor.getSearchSQLWithPage(page, count, "");
         List<DeviceInfor> list = new ArrayList();

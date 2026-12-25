@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 //
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by FernFlower decompiler)
@@ -48,6 +55,8 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+// 中文：Google Key 写入工具主窗口（660×880，纯代码搭界面）：顶部导入/初始化/检测/读参/写 key 按钮，中间 key 台账表格，底部提示与状态栏。
+// EN: Main window of the Google Key writer (660x880, UI built in code): import/init/detect/read/write buttons on top, key ledger table in the middle, tip and status bar at the bottom.
 public class GoogleKeyTool extends Application {
     private Button btnImportFile;
     private Button btnAdbClick;
@@ -62,6 +71,8 @@ public class GoogleKeyTool extends Application {
     private String imeiNow = "";
     private ReadIMEITask readIMEITask;
 
+    // 中文：构建窗口、图标与全部控件，并注册每个按钮的事件回调；所有耗时动作都丢进 Utils 的线程池执行，避免卡住 UI 线程。
+    // EN: Builds the window, icon and every control, then registers each button callback; all slow work is pushed to the Utils thread pools so the UI thread never blocks.
     public void start(final Stage stage) throws Exception {
         stage.setTitle("KingView GoogleKey 写入工具");
         VBox vbox = new VBox((double)20.0F);
@@ -334,6 +345,8 @@ public class GoogleKeyTool extends Application {
         stage.show();
     }
 
+    // 中文：台账分页刷新：每页 15 条，通过 Utils.searchTheGoogleKeyByPage 取当前页数据后整体替换 TableView 的 items。
+    // EN: Refreshes one ledger page (15 rows) through Utils.searchTheGoogleKeyByPage and replaces the TableView items wholesale.
     private void searchByPage() {
         if (this.page <= 0) {
             this.page = 1;
@@ -363,6 +376,8 @@ public class GoogleKeyTool extends Application {
         });
     }
 
+    // 中文：创建第二步写 key 任务并挂回调：回调文本含 fail 判失败，否则判成功，用读到的 SN / IMEI / deviceId 拼出提示语。
+    // EN: Creates the step-2 write task with a callback: text containing fail means failure, anything else success; the tip is built from the SN / IMEI / deviceId read back from the device.
     private void updateIMEIIntoGoogkey(String imei) {
         this.writeGoogleKeyTask2 = new WriteGoogleKeyTask2(imei, new DataReceiveListener() {
             public void receive(String data) {
@@ -392,6 +407,8 @@ public class GoogleKeyTool extends Application {
         });
     }
 
+    // 中文：JavaFX 标准入口封装，供 StartMain 调用。
+    // EN: Thin wrapper around the JavaFX launcher, called by StartMain.
     public static void start(String[] args) {
         launch(args);
     }

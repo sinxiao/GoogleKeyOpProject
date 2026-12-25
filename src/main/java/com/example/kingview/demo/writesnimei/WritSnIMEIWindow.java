@@ -1,3 +1,10 @@
+/*
+ * KingView GoogleKey Biz Project
+ * 版权说明 / Copyright Notice
+ * 中文：版权所有，作者保留一切权利。本工程仅供研究与技术交流使用，切勿商用；如需商用，须事先取得作者书面许可。
+ * EN: All rights reserved by the author. This project is provided for research and technical exchange only;
+ *     any commercial use requires prior written permission from the author.
+ */
 //
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by FernFlower decompiler)
@@ -66,6 +73,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+// 中文：SN / IMEI 写号主窗口（640×800）：串口选择与 AT 收发、读当前参数、按 KV SN 查库校验、三条写入指令、Excel 导入导出、MySQL 台账与口令清库。
+// EN: Main window of the SN / IMEI writer (640x800): port selection and AT traffic, reading current values, KV SN lookup and duplicate check, the three write commands, Excel import/export, the MySQL ledger and password-gated wiping.
 public class WritSnIMEIWindow extends Application {
     private Label logLabel;
     private StringBuilder logStringBuilder = new StringBuilder();
@@ -104,6 +113,8 @@ public class WritSnIMEIWindow extends Application {
         launch(args);
     }
 
+    // 中文：统一日志出口：追加到 TextArea 并滚到底，串口收发、SQL、状态都走这里。
+    // EN: Single log outlet: appends to the TextArea and scrolls to the bottom; serial traffic, SQL and status all pass through it.
     private void appendLog(final String log) {
         Platform.runLater(new Runnable() {
             public void run() {
@@ -114,23 +125,33 @@ public class WritSnIMEIWindow extends Application {
         });
     }
 
+    // 中文：拼写 SN 的 AT 指令：AT+EGMR=1,5,"SN"。
+    // EN: Builds the SN write command: AT+EGMR=1,5,"SN".
     private String getInsertSN(String sn) {
         return "AT+EGMR=1,5,\"" + sn + "\"";
     }
 
+    // 中文：拼写 IMEI1 的 AT 指令：AT+EGMR=1,7,"IMEI"。
+    // EN: Builds the IMEI1 write command: AT+EGMR=1,7,"IMEI".
     private String getInsertIMEI(String imei) {
         return "AT+EGMR=1,7,\"" + imei + "\"";
     }
 
+    // 中文：拼写 IMEI2 的 AT 指令：AT+EGMR=1,10,"IMEI2"。
+    // EN: Builds the IMEI2 write command: AT+EGMR=1,10,"IMEI2".
     private String getInsertIMEI2(String imei2) {
         return "AT+EGMR=1,10,\"" + imei2 + "\"";
     }
 
+    // 中文：清空日志区。
+    // EN: Clears the log area.
     private void clearLog() {
         this.logStringBuilder = new StringBuilder("");
         this.logLabel.setText(this.logStringBuilder.toString());
     }
 
+    // 中文：枚举系统串口："系统名 - 描述" 填入下拉框，默认选最后一个；打开失败时提示换口或装驱动。
+    // EN: Enumerates serial ports as "system name - description", selects the last one by default, and hints at another port or a driver install when opening fails.
     private void bindPorts() {
         SerialPort[] ports = SerialPort.getCommPorts();
         this.appendLog("可用串口列表：" + ports.length);
@@ -147,6 +168,8 @@ public class WritSnIMEIWindow extends Application {
         this.stringChoiceBox.setValue(portDefault);
     }
 
+    // 中文：搭建主界面并注册全部事件：测试数据库、导入数据库、扫描端口、读写 SN/IMEI、关闭串口、导出、清库；标题栏显示本机 IP。
+    // EN: Builds the main window and wires every action: test DB, import, scan ports, read/write SN+IMEI, close port, export and wipe; the title shows the local IP.
     public void start(final Stage primaryStage) {
         Label iplabel = new Label();
 
